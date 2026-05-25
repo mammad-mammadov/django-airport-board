@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hava Limanı Gediş-Gəliş Tablosu</title>
+
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #0f172a;
+            color: white;
+            font-family: Arial, sans-serif;
+        }
+
+        .container {
+            width: 90%;
+            margin: auto;
+            padding-top: 30px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .digital-clock {
+            font-size: 55px;
+            font-weight: bold;
+            color: #38bdf8;
+            letter-spacing: 5px;
+            margin-bottom: 10px;
+        }
+
+        .date {
+            font-size: 18px;
+            color: #cbd5e1;
+            margin-bottom: 20px;
+        }
+
+        h1 {
+            font-size: 36px;
+            margin: 10px 0;
+        }
+
+        .search-box {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .search-box input {
+            width: 320px;
+            padding: 12px;
+            border-radius: 8px;
+            border: none;
+            font-size: 16px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background-color: #1e293b;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        th {
+            background-color: #38bdf8;
+            color: #020617;
+            padding: 15px;
+            font-size: 17px;
+            text-transform: uppercase;
+        }
+
+        td {
+            padding: 15px;
+            text-align: center;
+            border-bottom: 1px solid #334155;
+            font-size: 16px;
+        }
+
+        tr:hover {
+            background-color: #334155;
+        }
+
+        .on_time {
+            color: #22c55e;
+            font-weight: bold;
+        }
+
+        .delayed {
+            color: #ef4444;
+            font-weight: bold;
+        }
+
+        .s-delayed {
+    animation: blink 1s infinite;
+}
+
+@keyframes blink {
+    0% { opacity: 1; }
+    50% { opacity: 0.4; }
+    100% { opacity: 1; }
+}
+
+        .boarding {
+            color: #facc15;
+            font-weight: bold;
+        }
+
+        .departed {
+            color: #38bdf8;
+            font-weight: bold;
+        }
+
+        .cancelled {
+            color: #f97316;
+            font-weight: bold;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 25px;
+            color: #94a3b8;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="header">
+        <div id="clock" class="digital-clock">00:00:00</div>
+        <div id="date" class="date"></div>
+
+        <h1>✈ GYD Smart Airport Board System · Developed with Django</h1>
+    </div>
+
+    <div class="search-box">
+        <input type="text" id="searchInput" placeholder="Uçuş nömrəsi və ya istiqamət axtar...">
+    </div>
+
+    <table id="scheduleTable">
+        <tr>
+            <th>Növ</th>
+            <th>Uçuş/Qatar №</th>
+            <th>İstiqamət</th>
+            <th>Vaxt</th>
+            <th>Gate / Platforma</th>
+            <th>Status</th>
+        </tr>
+
+        {% for item in schedules %}
+        <tr>
+            <td>{{ item.get_transport_type_display }}</td>
+            <td>{{ item.number }}</td>
+            <td>{{ item.destination }}</td>
+            <td>{{ item.departure_time }}</td>
+            <td>{{ item.platform }}</td>
+            <td class="{{ item.status }}">{{ item.get_status_display }}</td>
+        </tr>
+        {% empty %}
+        <tr>
+            <td colspan="6">Hələ məlumat əlavə edilməyib.</td>
+        </tr>
+        {% endfor %}
+    </table>
+
+    <div class="footer">
+        Real-time airport style schedule board
+    </div>
+
+</div>
+
+<script>
+    function updateClock() {
+        const now = new Date();
+
+        const time = now.toLocaleTimeString('az-AZ', {
+            hour: '2-digit',
+            minute: '2-digit',
+            second: '2-digit'
+        });
+
+        const date = now.toLocaleDateString('az-AZ', {
+            day: '2-digit',
+            month: 'long',
+            year: 'numeric'
+        });
+
+        document.getElementById("clock").innerText = time;
+        document.getElementById("date").innerText = date;
+    }
+
+    setInterval(updateClock, 1000);
+    updateClock();
+
+    const searchInput = document.getElementById("searchInput");
+
+    searchInput.addEventListener("keyup", function () {
+        const filter = searchInput.value.toLowerCase();
+        const rows = document.querySelectorAll("#scheduleTable tr");
+
+        rows.forEach(function (row, index) {
+            if (index === 0) return;
+
+            const text = row.innerText.toLowerCase();
+
+            if (text.includes(filter)) {
+                row.style.display = "";
+            } else {
+                row.style.display = "none";
+            }
+        });
+    });
+    setTimeout(() => {
+    location.reload();
+}, 30000);
+</script>
+
+</body>
+</html>
